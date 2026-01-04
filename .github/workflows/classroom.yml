@@ -1,0 +1,88 @@
+name: CS373-2025-Assignment-Autograding-System
+
+on:
+  push:
+    branches: [ master ]
+  pull_request:
+    branches: [ master ]
+
+permissions:
+  checks: write
+  actions: read
+  contents: read
+
+jobs:
+  run-autograding-tests:
+    runs-on: windows-latest
+    if: github.actor != 'github-classroom[bot]'
+    steps:
+    - name: Checkout code
+      uses: actions/checkout@v4
+    - name: Set up Python 3.11
+      uses: actions/setup-python@v2
+      with:
+        python-version: 3.11
+    - name: Install dependencies
+      run: |
+        python -m pip install --upgrade pip
+        pip install -U matplotlib
+        pip install -U pytest
+    - name: run-01-bounding-box-test
+      id: run-01-bounding-box-test
+      uses: classroom-resources/autograding-command-grader@v1
+      with:
+        test-name: run-01-bounding-box-test
+        command: pytest ./tests/test_01_bounding_box.py
+        timeout: 30
+        max-score: 10
+    - name: run-02-edge-detection
+      id: run-02-edge-detection
+      uses: classroom-resources/autograding-command-grader@v1
+      with:
+        test-name: run-02-edge-detection
+        command: pytest ./tests/test_02_edge_detection.py
+        timeout: 10
+        max-score: 1
+    - name: run-03-image-blurring
+      id: run-03-image-blurring
+      uses: classroom-resources/autograding-command-grader@v1
+      with:
+        test-name: run-03-image-blurring
+        command: pytest ./tests/test_03_image_blurring.py
+        timeout: 15
+        max-score: 1
+    - name: run-04-thresholding
+      id: run-04-thresholding
+      uses: classroom-resources/autograding-command-grader@v1
+      with:
+        test-name: run-04-thresholding
+        command: pytest ./tests/test_04_thresholding.py
+        timeout: 15
+        max-score: 1
+    - name: run-05-erosion-dilation
+      id: run-05-erosion-dilation
+      uses: classroom-resources/autograding-command-grader@v1
+      with:
+        test-name: run-05-erosion-dilation
+        command: pytest ./tests/test_05_erosion_dilation.py
+        timeout: 20
+        max-score: 1
+    - name: run-06-connected-component-labelling
+      id: run-06-connected-component-labelling
+      uses: classroom-resources/autograding-command-grader@v1
+      with:
+        test-name: run-06-connected-component-labelling
+        command: pytest ./tests/test_06_connected_component_labelling.py
+        timeout: 30
+        max-score: 1
+    - name: Autograding Reporter
+      uses: classroom-resources/autograding-grading-reporter@v1
+      env:
+        RUN-01-BOUNDING-BOX-TEST_RESULTS:            ${{ steps.run-01-bounding-box-test.outputs.result }}
+        RUN-02-EDGE-DETECTION_RESULTS:               ${{ steps.run-02-edge-detection.outputs.result }}
+        RUN-03-IMAGE-BLURRING_RESULTS:               ${{ steps.run-03-image-blurring.outputs.result }}
+        RUN-04-THRESHOLDING_RESULTS:                 ${{ steps.run-04-thresholding.outputs.result }}
+        RUN-05-EROSION-DILATION_RESULTS:             ${{ steps.run-05-erosion-dilation.outputs.result }}
+        RUN-06-CONNECTED-COMPONENT-LABELLING_RESULTS: ${{ steps.run-06-connected-component-labelling.outputs.result }}
+      with:
+        runners: run-01-bounding-box-test,run-02-edge-detection,run-03-image-blurring,run-04-thresholding,run-05-erosion-dilation,run-06-connected-component-labelling
